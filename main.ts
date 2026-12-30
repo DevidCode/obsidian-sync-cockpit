@@ -2,7 +2,12 @@ import { Notice, Plugin, TFile } from "obsidian";
 import { COMPRESSIBLE_IMAGE_EXTS, formatBytes, isPathExcluded } from "./src/core";
 import { compressVaultImageToWebP } from "./src/compressor";
 import { t } from "./src/i18n";
-import { canUseFeature } from "./src/license";
+import {
+	canUseFeature,
+	DEFAULT_POLAR_CHECKOUT_URL,
+	DEFAULT_POLAR_ORGANIZATION_ID,
+	maybeRevalidatePolarLicense,
+} from "./src/license";
 import { runPreflightScan } from "./src/preflight";
 import { ensureDeviceIdentity, readDeviceFleet, writeDeviceHeartbeat } from "./src/radar";
 import { createConfigSnapshot, maybeAutoSnapshot } from "./src/snapshots";
@@ -74,6 +79,10 @@ export default class SyncCockpitPlugin extends Plugin {
 
 		// Run initial checks once workspace & metadataCache are ready
 		this.app.workspace.onLayoutReady(async () => {
+			if (await maybeRevalidatePolarLicense(this.settings)) {
+				await this.saveSettings();
+			}
+
 			this.runScan();
 
 			if (this.settings.radarEnabled) {
@@ -144,6 +153,8 @@ export default class SyncCockpitPlugin extends Plugin {
 		this.settings = {
 			...DEFAULT_SETTINGS,
 			...(raw || {}),
+			checkoutUrl: DEFAULT_POLAR_CHECKOUT_URL,
+			polarOrganizationId: DEFAULT_POLAR_ORGANIZATION_ID,
 			license: {
 				...DEFAULT_SETTINGS.license,
 				...(raw?.license || {}),

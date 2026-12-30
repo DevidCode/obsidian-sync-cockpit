@@ -46,10 +46,10 @@ export interface SyncCockpitSettings {
 	autoSnapshotOnStartup: boolean; // Pro
 	maxSnapshotsFree: number;
 	maxSnapshotsPro: number;
-	// Monetization (Lemon Squeezy)
+	// Monetization (Polar.sh)
 	license: LicenseState;
 	checkoutUrl: string;
-	lemonProductId: string;
+	polarOrganizationId: string;
 }
 
 export const DEFAULT_SETTINGS: SyncCockpitSettings = {
@@ -84,8 +84,8 @@ export const DEFAULT_SETTINGS: SyncCockpitSettings = {
 		instanceId: "",
 		expiresAt: null,
 	},
-	checkoutUrl: "https://devidcode.lemonsqueezy.com/checkout",
-	lemonProductId: "",
+	checkoutUrl: "https://buy.polar.sh/polar_cl_8u0Aju2eaoNQmt1WdVF4txJhxfBkJN5qYrALY14tpyo",
+	polarOrganizationId: "b632da01-1a98-42d5-b72c-1e16d2e44813",
 };
 
 export interface FilenameIssue {

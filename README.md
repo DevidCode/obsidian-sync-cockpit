@@ -43,7 +43,9 @@ Sync Cockpit is open source (MIT) and fully usable for free:
 | Manual config snapshots (last 3) + diff + full restore | ✅ | ✅ |
 | Automatic config snapshots on change (last 30) + selective file restore | — | ✅ |
 
-**Network & privacy disclosure:** Sync Cockpit makes **zero background network calls** and collects **no telemetry**. The only external network request occurs if you voluntarily enter a Pro license key in plugin settings, which validates the key against Lemon Squeezy (`https://api.lemonsqueezy.com/v1/licenses/`).
+**Network & privacy disclosure:** Sync Cockpit makes **zero background telemetry calls** and collects **no analytics**. The only external network request occurs if you voluntarily activate a Pro license key in plugin settings, which validates the key via Polar.sh's public Customer Portal API (`https://api.polar.sh/v1/customer-portal/license-keys/`) with a periodic 7-day revalidation (full offline grace when disconnected).
+
+**Launch offer (first 50 buyers):** **$19** instead of $29 — one-time payment, lifetime license, 5 device activations ([Get Sync Cockpit Pro](https://buy.polar.sh/polar_cl_8u0Aju2eaoNQmt1WdVF4txJhxfBkJN5qYrALY14tpyo)).
 
 ---
 

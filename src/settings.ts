@@ -1,6 +1,12 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import { t, type TranslationKey } from "./i18n";
-import { activateLemonLicense, isProActive } from "./license";
+import {
+	activatePolarLicense,
+	clearLocalActivation,
+	DEFAULT_POLAR_CHECKOUT_URL,
+	DEFAULT_POLAR_ORGANIZATION_ID,
+	isProActive,
+} from "./license";
 import { getLocalDeviceName, setLocalDeviceName } from "./radar";
 import type { LanguagePreference, SyncPlanPreset } from "./types";
 import type SyncCockpitPlugin from "../main";
@@ -262,7 +268,7 @@ export class SyncCockpitSettingTab extends PluginSettingTab {
 				})
 			);
 
-		// --- License (Lemon Squeezy) ---
+		// --- License (Polar.sh) ---
 		new Setting(containerEl).setName(this.tr("setLicenseHeading")).setHeading();
 		containerEl.createDiv({ text: this.tr("setLicenseDesc"), cls: "setting-item-description sc-license-desc" });
 
@@ -288,10 +294,10 @@ export class SyncCockpitSettingTab extends PluginSettingTab {
 					.setCta()
 					.onClick(async () => {
 						btn.setDisabled(true);
-						const state = await activateLemonLicense(
+						const state = await activatePolarLicense(
 							keyInput,
-							settings.deviceName || "Obsidian",
-							settings.lemonProductId || undefined
+							getLocalDeviceName(),
+							settings.polarOrganizationId || DEFAULT_POLAR_ORGANIZATION_ID
 						);
 						settings.license = state;
 						await this.plugin.saveSettings();
@@ -310,6 +316,7 @@ export class SyncCockpitSettingTab extends PluginSettingTab {
 		if (pro) {
 			licSetting.addButton((btn) =>
 				btn.setButtonText(this.tr("setLicenseDeactivate")).onClick(async () => {
+					clearLocalActivation();
 					settings.license = {
 						key: "",
 						status: "free",
@@ -323,10 +330,10 @@ export class SyncCockpitSettingTab extends PluginSettingTab {
 					this.display();
 				})
 			);
-		} else if (settings.checkoutUrl) {
+		} else {
 			licSetting.addButton((btn) =>
 				btn.setButtonText(this.tr("setLicenseBuy")).onClick(() => {
-					window.open(settings.checkoutUrl, "_blank");
+					window.open(settings.checkoutUrl || DEFAULT_POLAR_CHECKOUT_URL, "_blank");
 				})
 			);
 		}
