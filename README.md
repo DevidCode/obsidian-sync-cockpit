@@ -6,6 +6,14 @@ Silent sync failures happen all the time: an illegal character in a filename on 
 
 ---
 
+## Video Demo (English & Français)
+
+| English Demo (1 min 45) | Démo Française (1 min 31) |
+| :---: | :---: |
+| [![Watch Sync Cockpit Demo (EN)](https://img.youtube.com/vi/Bw2YsUEbl74/maxresdefault.jpg)](https://youtu.be/Bw2YsUEbl74) | [![Voir la démo Sync Cockpit (FR)](https://img.youtube.com/vi/ceXxBahay9I/maxresdefault.jpg)](https://youtu.be/ceXxBahay9I) |
+
+---
+
 ## Screenshots
 
 | Preflight & 1 GB Storage Budget | Multi-Device Fleet Radar |
