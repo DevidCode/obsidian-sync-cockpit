@@ -1,5 +1,5 @@
-import { ItemView, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
-import { formatBytes } from "./core";
+import { App, ItemView, Modal, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
+import { estimateWebpSavingsBytes, formatBytes } from "./core";
 import { compressVaultImageToWebP } from "./compressor";
 import { t, type TranslationKey } from "./i18n";
 import { canUseFeature, isProActive } from "./license";
@@ -74,7 +74,7 @@ export class SyncCockpitView extends ItemView {
 		if (canUseFeature(this.plugin.settings, feature)) {
 			return true;
 		}
-		new Notice(this.tr("proRequiredNotice"), 6000);
+		new ProUpgradeModal(this.app, this.plugin, this.fleet).open();
 		return false;
 	}
 
@@ -267,7 +267,7 @@ export class SyncCockpitView extends ItemView {
 			const sec = this.createSection(parent, this.tr("secFilenames"), report.filenameIssues.length, "danger");
 			const batchBar = sec.createDiv({ cls: "sc-batch-bar" });
 			const batchBtn = batchBar.createEl("button", {
-				text: this.tr("batchRenamePro"),
+				text: this.tr("batchRenamePro", { n: report.filenameIssues.length }),
 				cls: "sc-btn mod-cta",
 			});
 			batchBtn.addEventListener("click", async () => {
@@ -342,8 +342,11 @@ export class SyncCockpitView extends ItemView {
 			);
 			const batchBar = sec.createDiv({ cls: "sc-batch-bar" });
 			const batchTrash = batchBar.createEl("button", {
-				text: this.tr("batchTrashOrphansPro"),
-				cls: "sc-btn",
+				text: this.tr("batchTrashOrphansPro", {
+					n: report.orphanAttachments.length,
+					size: formatBytes(report.totalOrphanBytes),
+				}),
+				cls: "sc-btn mod-cta",
 			});
 			batchTrash.addEventListener("click", async () => {
 				if (!this.requirePro("batch-trash-orphans")) return;
@@ -443,9 +446,20 @@ export class SyncCockpitView extends ItemView {
 		}
 
 		if (hiddenCount > 0) {
-			parent.createDiv({
-				text: this.tr("radarFreeLimit", { hidden: hiddenCount }),
-				cls: "sc-pro-banner",
+			const hiddenNames = this.fleet
+				.slice(2)
+				.map((d) => d.deviceName)
+				.join(", ");
+			const banner = parent.createDiv({ cls: "sc-pro-banner sc-pro-banner-row" });
+			banner.createSpan({
+				text: this.tr("radarFreeLimit", { hidden: hiddenCount, names: hiddenNames }),
+			});
+			const unlockBtn = banner.createEl("button", {
+				text: this.tr("unlockPro"),
+				cls: "sc-btn mod-cta",
+			});
+			unlockBtn.addEventListener("click", () => {
+				new ProUpgradeModal(this.app, this.plugin, this.fleet).open();
 			});
 		}
 	}
@@ -560,6 +574,26 @@ export class SyncCockpitView extends ItemView {
 			meterBox.createDiv({ text: this.tr("storageHintStandard"), cls: "sc-muted" });
 		}
 
+		const estImgSavings = estimateWebpSavingsBytes(report.compressibleImages);
+		const totalReclaimable = estImgSavings + report.totalOrphanBytes;
+		if (!isProActive(this.plugin.settings) && totalReclaimable > 512 * 1024) {
+			const roiBanner = meterBox.createDiv({ cls: "sc-pro-banner sc-pro-banner-row" });
+			roiBanner.createSpan({
+				text: this.tr("storageRoiCallout", {
+					est: formatBytes(totalReclaimable),
+					imgCount: report.compressibleImages.length,
+					orphanCount: report.orphanAttachments.length,
+				}),
+			});
+			const unlockBtn = roiBanner.createEl("button", {
+				text: this.tr("unlockPro"),
+				cls: "sc-btn mod-cta",
+			});
+			unlockBtn.addEventListener("click", () => {
+				new ProUpgradeModal(this.app, this.plugin, this.fleet).open();
+			});
+		}
+
 		// Compressible large images
 		const compSec = this.createSection(
 			parent,
@@ -576,7 +610,10 @@ export class SyncCockpitView extends ItemView {
 		} else {
 			const batchBar = compSec.createDiv({ cls: "sc-batch-bar" });
 			const batchWebpBtn = batchBar.createEl("button", {
-				text: this.tr("batchWebpPro"),
+				text: this.tr("batchWebpPro", {
+					n: report.compressibleImages.length,
+					est: formatBytes(estImgSavings),
+				}),
 				cls: "sc-btn mod-cta",
 			});
 			batchWebpBtn.addEventListener("click", async () => {
@@ -669,3 +706,95 @@ export class SyncCockpitView extends ItemView {
 		return sec;
 	}
 }
+
+class ProUpgradeModal extends Modal {
+	private plugin: SyncCockpitPlugin;
+	private fleet: DeviceRadarEntry[];
+
+	constructor(app: App, plugin: SyncCockpitPlugin, fleet: DeviceRadarEntry[]) {
+		super(app);
+		this.plugin = plugin;
+		this.fleet = fleet;
+	}
+
+	private tr(key: TranslationKey, vars?: Record<string, string | number>): string {
+		return t(this.plugin.settings.language, key, vars);
+	}
+
+	onOpen(): void {
+		const { contentEl } = this;
+		contentEl.empty();
+		contentEl.addClass("sc-pro-modal");
+
+		contentEl.createEl("h2", { text: this.tr("proModalTitle") });
+
+		const report = this.plugin.lastReport;
+		const items: string[] = [];
+		if (report) {
+			if (report.compressibleImages.length > 0) {
+				const est = estimateWebpSavingsBytes(report.compressibleImages);
+				items.push(
+					this.tr("proModalItemImages", {
+						n: report.compressibleImages.length,
+						est: formatBytes(est),
+					})
+				);
+			}
+			if (report.orphanAttachments.length > 0) {
+				items.push(
+					this.tr("proModalItemOrphans", {
+						n: report.orphanAttachments.length,
+						size: formatBytes(report.totalOrphanBytes),
+					})
+				);
+			}
+			if (report.filenameIssues.length > 0) {
+				items.push(this.tr("proModalItemFilenames", { n: report.filenameIssues.length }));
+			}
+		}
+		if (this.fleet.length > 2) {
+			items.push(this.tr("proModalItemFleet", { n: this.fleet.length }));
+		}
+
+		if (items.length > 0) {
+			contentEl.createDiv({ text: this.tr("proModalVaultSummary"), cls: "sc-diff-title" });
+			const ul = contentEl.createEl("ul", { cls: "sc-pro-modal-list" });
+			for (const line of items) {
+				ul.createEl("li", { text: line });
+			}
+		}
+
+		contentEl.createDiv({ text: this.tr("proModalRoi"), cls: "sc-pro-modal-roi" });
+
+		const footer = contentEl.createDiv({ cls: "sc-pro-modal-actions" });
+		if (this.plugin.settings.checkoutUrl) {
+			const buyBtn = footer.createEl("button", {
+				text: this.tr("proModalBuyBtn"),
+				cls: "mod-cta",
+			});
+			buyBtn.addEventListener("click", () => {
+				window.open(this.plugin.settings.checkoutUrl, "_blank");
+				this.close();
+			});
+		}
+
+		const keyBtn = footer.createEl("button", { text: this.tr("proModalEnterKeyBtn") });
+		keyBtn.addEventListener("click", () => {
+			this.close();
+			const settingMgr = (
+				this.app as unknown as {
+					setting?: { open: () => void; openTabById: (id: string) => void };
+				}
+			).setting;
+			if (settingMgr) {
+				settingMgr.open();
+				settingMgr.openTabById(this.plugin.manifest.id);
+			}
+		});
+	}
+
+	onClose(): void {
+		this.contentEl.empty();
+	}
+}
+

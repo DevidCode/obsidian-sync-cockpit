@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
 	classifyDeviceStatus,
 	computeConfigDiff,
+	estimateWebpSavingsBytes,
 	formatBytes,
 	getPlanLimits,
 	isConflictFile,
@@ -93,4 +94,13 @@ test("formatBytes formats human-readable sizes cleanly", () => {
 	assert.equal(formatBytes(2048), "2.0 KB");
 	assert.equal(formatBytes(5 * 1024 * 1024), "5.0 MB");
 	assert.equal(formatBytes(1.5 * 1024 * 1024 * 1024), "1.50 GB");
+});
+
+test("estimateWebpSavingsBytes returns conservative estimates by image type", () => {
+	const savings = estimateWebpSavingsBytes([
+		{ size: 1_000_000, extension: "png" },
+		{ size: 1_000_000, extension: "jpg" },
+	]);
+	assert.equal(savings, 680_000 + 420_000);
+	assert.equal(estimateWebpSavingsBytes([]), 0);
 });

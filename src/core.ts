@@ -265,3 +265,20 @@ export function generateDeviceId(): string {
 	const ts = Date.now().toString(36).slice(-4);
 	return `dev-${ts}-${rand}`;
 }
+
+/**
+ * Conservative estimate of bytes saved when converting PNG/JPEG/BMP images to WebP.
+ * PNG/BMP typically shrink ~70%, JPEG ~45%.
+ */
+export function estimateWebpSavingsBytes(
+	images: Array<{ size: number; extension: string }>
+): number {
+	let saved = 0;
+	for (const img of images) {
+		const ext = img.extension.toLowerCase();
+		const ratio = ext === "png" || ext === "bmp" ? 0.68 : 0.42;
+		saved += Math.round(img.size * ratio);
+	}
+	return saved;
+}
+

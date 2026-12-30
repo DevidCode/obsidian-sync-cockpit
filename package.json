@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-sync-cockpit",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Dark Cockpit companion for Obsidian Sync & multi-device vaults: preflight checks, storage budget & WebP optimizer, fleet radar, and config snapshots.",
 	"main": "main.js",
 	"scripts": {
