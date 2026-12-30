@@ -1,0 +1,409 @@
+/* Sync Cockpit — Dark Cockpit aviation-inspired styling */
+
+.sync-cockpit-root {
+	padding: 16px;
+	max-width: 960px;
+	margin: 0 auto;
+}
+
+.sc-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 14px;
+	flex-wrap: wrap;
+}
+
+.sc-title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.sc-header-icon {
+	display: inline-flex;
+	color: var(--interactive-accent);
+}
+
+.sc-title {
+	margin: 0;
+	font-size: 1.25rem;
+}
+
+.sc-badge {
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	padding: 2px 7px;
+	border-radius: 999px;
+}
+
+.sc-badge-pro {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.sc-badge-free {
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+}
+
+.sc-tabs {
+	display: flex;
+	gap: 6px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	margin-bottom: 16px;
+	overflow-x: auto;
+	padding-bottom: 6px;
+}
+
+.sc-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border-radius: 6px;
+	background: transparent;
+	border: 1px solid transparent;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.sc-tab.is-active {
+	background: var(--background-secondary);
+	border-color: var(--background-modifier-border);
+	font-weight: 600;
+}
+
+.sc-tab-pill {
+	font-size: 0.72rem;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+}
+
+.sc-tab-pill.is-alert {
+	background: var(--text-error);
+	color: #fff;
+}
+
+.sc-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 10px;
+	margin-bottom: 16px;
+}
+
+.sc-kpi {
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-left: 3px solid var(--background-modifier-border);
+	border-radius: 8px;
+	padding: 10px 12px;
+}
+
+.sc-kpi-ok {
+	border-left-color: var(--color-green);
+}
+
+.sc-kpi-warn {
+	border-left-color: var(--color-orange);
+}
+
+.sc-kpi-danger {
+	border-left-color: var(--text-error);
+}
+
+.sc-kpi-label {
+	font-size: 0.75rem;
+	color: var(--text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.sc-kpi-value {
+	font-size: 1.35rem;
+	font-weight: 700;
+	margin: 2px 0;
+}
+
+.sc-kpi-sub {
+	font-size: 0.78rem;
+	color: var(--text-muted);
+}
+
+.sc-all-clear {
+	background: var(--background-secondary);
+	border: 1px solid var(--color-green);
+	border-radius: 8px;
+	padding: 14px 16px;
+	margin-bottom: 16px;
+}
+
+.sc-all-clear-title {
+	font-weight: 600;
+	color: var(--color-green);
+	margin-bottom: 4px;
+}
+
+.sc-all-clear-desc {
+	font-size: 0.88rem;
+	color: var(--text-muted);
+}
+
+.sc-section {
+	margin-bottom: 18px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	padding: 12px 14px;
+	background: var(--background-secondary);
+}
+
+.sc-section-danger {
+	border-color: rgba(220, 38, 38, 0.4);
+}
+
+.sc-section-warn {
+	border-color: rgba(217, 119, 6, 0.4);
+}
+
+.sc-section-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 8px;
+	flex-wrap: wrap;
+}
+
+.sc-section-head h3 {
+	margin: 0;
+	font-size: 0.98rem;
+}
+
+.sc-batch-bar {
+	margin-bottom: 10px;
+}
+
+.sc-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.sc-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 10px;
+	border-radius: 6px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	flex-wrap: wrap;
+}
+
+.sc-row + .sc-row {
+	margin-top: 6px;
+}
+
+.sc-row-info {
+	min-width: 0;
+	flex: 1 1 220px;
+}
+
+.sc-row-title {
+	font-weight: 600;
+	font-size: 0.9rem;
+	word-break: break-word;
+}
+
+.sc-row-sub {
+	font-size: 0.78rem;
+	color: var(--text-muted);
+	word-break: break-word;
+	margin-top: 2px;
+}
+
+.sc-row-actions {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.sc-btn {
+	font-size: 0.8rem;
+	padding: 4px 10px;
+	cursor: pointer;
+}
+
+.sc-btn-xs {
+	font-size: 0.72rem;
+	padding: 2px 8px;
+}
+
+.sc-device-title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.sc-dot {
+	display: inline-block;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+}
+
+.sc-dot-active {
+	background: var(--color-green);
+}
+
+.sc-dot-quiet {
+	background: var(--color-orange);
+}
+
+.sc-dot-offline {
+	background: var(--text-error);
+}
+
+.sc-tag {
+	font-size: 0.7rem;
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.sc-tag-muted {
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+}
+
+.sc-pro-banner {
+	margin-top: 12px;
+	padding: 10px 12px;
+	border-radius: 6px;
+	background: var(--background-secondary);
+	border: 1px dashed var(--interactive-accent);
+	font-size: 0.84rem;
+}
+
+.sc-snapshot-card {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.sc-diff-box {
+	padding: 10px 12px;
+	border-radius: 6px;
+	background: var(--background-secondary-alt);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.sc-diff-title {
+	font-weight: 600;
+	font-size: 0.82rem;
+	margin-bottom: 6px;
+}
+
+.sc-diff-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 4px 0;
+	font-size: 0.8rem;
+}
+
+.sc-diff-added {
+	color: var(--color-green);
+}
+
+.sc-diff-removed {
+	color: var(--text-error);
+}
+
+.sc-diff-changed {
+	color: var(--color-orange);
+}
+
+.sc-meter-box {
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	padding: 14px;
+	margin-bottom: 16px;
+}
+
+.sc-meter-track {
+	width: 100%;
+	height: 10px;
+	border-radius: 999px;
+	background: var(--background-modifier-hover);
+	overflow: hidden;
+	margin: 8px 0;
+}
+
+.sc-meter-fill {
+	height: 100%;
+	background: var(--color-green);
+	transition: width 0.25s ease;
+}
+
+.sc-meter-fill.is-warn {
+	background: var(--color-orange);
+}
+
+.sc-meter-fill.is-danger {
+	background: var(--text-error);
+}
+
+.sc-muted {
+	font-size: 0.84rem;
+	color: var(--text-muted);
+	margin: 4px 0 8px 0;
+}
+
+.sc-empty {
+	padding: 20px;
+	text-align: center;
+	color: var(--text-muted);
+	background: var(--background-secondary);
+	border-radius: 8px;
+	margin-top: 10px;
+}
+
+.sc-license-desc {
+	margin-bottom: 12px;
+}
+
+/* Status bar Dark Cockpit gauge */
+.sc-status-bar {
+	cursor: pointer;
+	padding: 0 6px;
+	border-radius: 4px;
+}
+
+.sc-status-bar.is-hidden {
+	display: none;
+}
+
+.sc-status-bar.sc-sb-dark {
+	color: var(--text-faint);
+}
+
+.sc-status-bar.sc-sb-warn {
+	color: var(--color-orange);
+	font-weight: 600;
+}
+
+.sc-status-bar.sc-sb-danger {
+	color: var(--text-error);
+	font-weight: 700;
+}

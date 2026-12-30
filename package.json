@@ -1,0 +1,28 @@
+{
+	"name": "obsidian-sync-cockpit",
+	"version": "1.0.0",
+	"description": "Dark Cockpit companion for Obsidian Sync & multi-device vaults: preflight checks, storage budget & WebP optimizer, fleet radar, and config snapshots.",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"test": "npx esbuild src/core.ts --bundle --format=esm --platform=node --outfile=.test-dist/core.mjs && node --test tests/*.test.mjs"
+	},
+	"keywords": [
+		"obsidian",
+		"sync",
+		"cockpit",
+		"preflight",
+		"radar",
+		"backup"
+	],
+	"author": "DevidCode",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^20.12.7",
+		"esbuild": "0.20.2",
+		"obsidian": "latest",
+		"tslib": "2.6.2",
+		"typescript": "5.4.5"
+	}
+}
