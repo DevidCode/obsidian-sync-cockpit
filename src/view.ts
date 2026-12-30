@@ -36,6 +36,9 @@ export class SyncCockpitView extends ItemView {
 	private expandedDiffId: string | null = null;
 	private expandedDiffItems: SnapshotDiffItem[] = [];
 	private isBusy = false;
+	private storageSort: "size-desc" | "size-asc" | "ext-asc" | "name-asc" | "path-asc" = "size-desc";
+	private storageExtFilter = "all";
+	private storageLimit = 25;
 
 	constructor(leaf: WorkspaceLeaf, plugin: SyncCockpitPlugin) {
 		super(leaf);
@@ -677,9 +680,81 @@ export class SyncCockpitView extends ItemView {
 			}
 		}
 
-		// Top largest files
-		const largeSec = this.createSection(parent, this.tr("secLargest"), report.largestFiles.length, "ok");
-		for (const f of report.largestFiles) {
+		// Top largest files with sort & extension filter
+		const exts = Array.from(
+			new Set(report.largestFiles.map((f) => f.extension || "(none)"))
+		).sort();
+
+		const filtered = report.largestFiles.filter((f) =>
+			this.storageExtFilter === "all"
+				? true
+				: (f.extension || "(none)") === this.storageExtFilter
+		);
+
+		const sorted = [...filtered].sort((a, b) => {
+			switch (this.storageSort) {
+				case "size-asc":
+					return a.size - b.size;
+				case "ext-asc":
+					return (a.extension || "").localeCompare(b.extension || "") || b.size - a.size;
+				case "name-asc":
+					return a.name.localeCompare(b.name);
+				case "path-asc":
+					return a.path.localeCompare(b.path);
+				case "size-desc":
+				default:
+					return b.size - a.size;
+			}
+		});
+
+		const shown = sorted.slice(0, this.storageLimit);
+		const largeSec = this.createSection(parent, this.tr("secLargest"), filtered.length, "ok");
+
+		const controls = largeSec.createDiv({ cls: "sc-controls-bar" });
+
+		const sortSel = controls.createEl("select", { cls: "dropdown sc-select" });
+		const sortOptions: Array<[typeof this.storageSort, TranslationKey]> = [
+			["size-desc", "sortSizeDesc"],
+			["size-asc", "sortSizeAsc"],
+			["ext-asc", "sortExtAsc"],
+			["name-asc", "sortNameAsc"],
+			["path-asc", "sortPathAsc"],
+		];
+		for (const [val, key] of sortOptions) {
+			const opt = sortSel.createEl("option", { value: val, text: this.tr(key) });
+			if (val === this.storageSort) opt.selected = true;
+		}
+		sortSel.addEventListener("change", () => {
+			this.storageSort = sortSel.value as typeof this.storageSort;
+			this.render();
+		});
+
+		const extSel = controls.createEl("select", { cls: "dropdown sc-select" });
+		const allOpt = extSel.createEl("option", { value: "all", text: this.tr("filterAllTypes") });
+		if (this.storageExtFilter === "all") allOpt.selected = true;
+		for (const ext of exts) {
+			const opt = extSel.createEl("option", { value: ext, text: ext === "(none)" ? ext : `.${ext}` });
+			if (ext === this.storageExtFilter) opt.selected = true;
+		}
+		extSel.addEventListener("change", () => {
+			this.storageExtFilter = extSel.value;
+			this.render();
+		});
+
+		const limSel = controls.createEl("select", { cls: "dropdown sc-select" });
+		for (const lim of [25, 50, 100]) {
+			const opt = limSel.createEl("option", {
+				value: String(lim),
+				text: this.tr("showLimit", { n: lim }),
+			});
+			if (lim === this.storageLimit) opt.selected = true;
+		}
+		limSel.addEventListener("change", () => {
+			this.storageLimit = Number(limSel.value);
+			this.render();
+		});
+
+		for (const f of shown) {
 			const row = largeSec.createDiv({ cls: "sc-row" });
 			const info = row.createDiv({ cls: "sc-row-info" });
 			info.createDiv({ text: f.name, cls: "sc-row-title" });
@@ -687,6 +762,14 @@ export class SyncCockpitView extends ItemView {
 			const btns = row.createDiv({ cls: "sc-row-actions" });
 			const openBtn = btns.createEl("button", { text: this.tr("openFile"), cls: "sc-btn" });
 			openBtn.addEventListener("click", () => this.openVaultFile(f.path));
+			const trashBtn = btns.createEl("button", { text: this.tr("trashFile"), cls: "sc-btn" });
+			trashBtn.addEventListener("click", async () => {
+				if (await safeTrashFile(this.app, f.path)) {
+					new Notice(this.tr("trashedNotice", { name: f.name }));
+					await this.refreshData(true);
+					this.render();
+				}
+			});
 		}
 	}
 

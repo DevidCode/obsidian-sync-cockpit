@@ -167,7 +167,7 @@ export function runPreflightScan(
 		filenameIssues,
 		orphanAttachments,
 		conflictFiles,
-		largestFiles: allSized.slice(0, 25),
+		largestFiles: allSized.slice(0, 100),
 		totalOrphanBytes,
 		compressibleImages,
 	};

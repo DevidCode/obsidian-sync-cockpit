@@ -218,6 +218,18 @@
 	margin-bottom: 10px;
 }
 
+.sc-controls-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 10px;
+	flex-wrap: wrap;
+}
+
+.sc-select {
+	font-size: 0.82rem;
+}
+
 .sc-list {
 	display: flex;
 	flex-direction: column;
