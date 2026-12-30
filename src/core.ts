@@ -167,6 +167,29 @@ export function sanitizeFileName(
 	return `${base}${cleanExt}`;
 }
 
+export function sanitizeFolderSegment(segment: string): string {
+	let clean = segment.replace(/[<>:"\\|?*\u0000-\u001f]+/g, "-");
+	clean = clean.replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, "");
+	if (!clean) clean = "folder";
+	if (WINDOWS_RESERVED_NAMES.has(clean.toUpperCase())) {
+		clean = `${clean}_dir`;
+	}
+	return clean;
+}
+
+export function sanitizeVaultPath(
+	fullPath: string,
+	maxPathLength = 235
+): { cleanDir: string; cleanName: string; cleanPath: string } {
+	const segments = fullPath.split("/").filter((s) => s.length > 0);
+	const rawName = segments.pop() || "untitled";
+	const cleanFolders = segments.map((seg) => sanitizeFolderSegment(seg));
+	const cleanDir = cleanFolders.join("/");
+	const cleanName = sanitizeFileName(rawName, cleanDir.length, maxPathLength);
+	const cleanPath = cleanDir ? `${cleanDir}/${cleanName}` : cleanName;
+	return { cleanDir, cleanName, cleanPath };
+}
+
 export function isConflictFile(fileName: string): boolean {
 	return CONFLICT_FILE_RE.test(fileName);
 }

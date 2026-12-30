@@ -136,7 +136,7 @@ export default class SyncCockpitPlugin extends Plugin {
 	}
 
 	onunload(): void {
-		this.app.workspace.detachLeavesOfType(VIEW_TYPE_SYNC_COCKPIT);
+		// Obsidian preserves view leaf positions across plugin reloads automatically.
 	}
 
 	async loadSettings(): Promise<void> {

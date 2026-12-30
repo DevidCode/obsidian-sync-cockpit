@@ -9,6 +9,7 @@ import {
 	isConflictFile,
 	isPathExcluded,
 	sanitizeFileName,
+	sanitizeVaultPath,
 	validateFilePath,
 } from "../.test-dist/core.mjs";
 
@@ -43,6 +44,18 @@ test("sanitizeFileName produces safe cross-OS filenames and truncates overly lon
 	const shortened = sanitizeFileName(`${"long-title-".repeat(20)}.md`, 150, 235);
 	assert.ok(shortened.endsWith(".md"));
 	assert.ok(150 + 1 + shortened.length <= 235);
+});
+
+test("sanitizeVaultPath cleans invalid parent folder segments and resolves all hazards", () => {
+	const badPath =
+		"99_Ancien_Vault/Notes de cours/03 — Chapitre 3 (le sprint — Outline / Dictate /Le sprint.md";
+	assert.ok(validateFilePath(badPath).includes("invalid-parent-folder"));
+	const { cleanPath } = sanitizeVaultPath(badPath);
+	assert.equal(
+		cleanPath,
+		"99_Ancien_Vault/Notes de cours/03 — Chapitre 3 (le sprint — Outline/Dictate/Le sprint.md"
+	);
+	assert.deepEqual(validateFilePath(cleanPath), []);
 });
 
 test("isConflictFile matches Obsidian and Syncthing conflict naming patterns", () => {

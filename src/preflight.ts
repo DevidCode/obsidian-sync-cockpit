@@ -5,7 +5,7 @@ import {
 	getPlanLimits,
 	isConflictFile,
 	isPathExcluded,
-	sanitizeFileName,
+	sanitizeVaultPath,
 	validateFilePath,
 } from "./core";
 import type {
@@ -116,12 +116,13 @@ export function runPreflightScan(
 
 		const reasons = validateFilePath(file.path);
 		if (reasons.length > 0) {
-			const parentLen = file.parent?.path && file.parent.path !== "/" ? file.parent.path.length : 0;
+			const parentPath = file.parent?.path && file.parent.path !== "/" ? file.parent.path : "";
+			const { cleanDir, cleanName, cleanPath } = sanitizeVaultPath(file.path);
 			filenameIssues.push({
 				path: file.path,
 				name: file.name,
 				reasons,
-				suggestedName: sanitizeFileName(file.name, parentLen),
+				suggestedName: cleanDir !== parentPath ? cleanPath : cleanName,
 			});
 		}
 
@@ -172,9 +173,25 @@ export function runPreflightScan(
 	};
 }
 
+async function ensureVaultFolder(app: App, folderPath: string): Promise<void> {
+	if (!folderPath) return;
+	const parts = folderPath.split("/").filter(Boolean);
+	let current = "";
+	for (const part of parts) {
+		current = current ? `${current}/${part}` : part;
+		if (!app.vault.getAbstractFileByPath(current)) {
+			try {
+				await app.vault.createFolder(current);
+			} catch {
+				// Folder may already exist on case-insensitive filesystems
+			}
+		}
+	}
+}
+
 /**
- * Safely renames a file with an invalid filename using Obsidian's FileManager
- * so all internal links across the vault are updated automatically.
+ * Safely renames/moves a file with an invalid filename or invalid parent folder
+ * using Obsidian's FileManager so all internal links across the vault stay intact.
  */
 export async function safeRenameFile(
 	app: App,
@@ -183,11 +200,13 @@ export async function safeRenameFile(
 	const abstract = app.vault.getAbstractFileByPath(filePath);
 	if (!(abstract instanceof TFile)) return null;
 
-	const parentDir = abstract.parent?.path && abstract.parent.path !== "/" ? abstract.parent.path : "";
-	const cleanName = sanitizeFileName(abstract.name, parentDir.length);
-	if (cleanName === abstract.name) return null;
+	const oldParent = abstract.parent;
+	const { cleanDir, cleanName, cleanPath } = sanitizeVaultPath(abstract.path);
+	if (cleanPath === abstract.path) return null;
 
-	let candidate = parentDir ? `${parentDir}/${cleanName}` : cleanName;
+	await ensureVaultFolder(app, cleanDir);
+
+	let candidate = cleanPath;
 
 	// Avoid collision if target already exists
 	let counter = 2;
@@ -196,11 +215,27 @@ export async function safeRenameFile(
 	const ext = dotIdx > 0 ? cleanName.slice(dotIdx) : "";
 	while (app.vault.getAbstractFileByPath(candidate)) {
 		const nextName = `${base}-${counter}${ext}`;
-		candidate = parentDir ? `${parentDir}/${nextName}` : nextName;
+		candidate = cleanDir ? `${cleanDir}/${nextName}` : nextName;
 		counter++;
 	}
 
 	await app.fileManager.renameFile(abstract, candidate);
+
+	// Clean up now-empty invalid parent folders left behind by the move
+	let cursor = oldParent;
+	while (cursor && cursor.path && cursor.path !== "/") {
+		if (cursor.children.length > 0) break;
+		const folderReasons = validateFilePath(`${cursor.path}/placeholder.md`);
+		if (!folderReasons.includes("invalid-parent-folder")) break;
+		const nextParent = cursor.parent;
+		try {
+			await app.fileManager.trashFile(cursor);
+		} catch {
+			break;
+		}
+		cursor = nextParent;
+	}
+
 	return candidate;
 }
 
