@@ -6,6 +6,18 @@ Silent sync failures happen all the time: an illegal character in a filename on 
 
 ---
 
+## Screenshots
+
+| Preflight & 1 GB Storage Budget | Multi-Device Fleet Radar |
+| :---: | :---: |
+| ![Preflight](docs/screenshots/01-preflight.png) | ![Fleet Radar](docs/screenshots/02-fleet-radar.png) |
+
+| Settings Safe | Storage Optimizer |
+| :---: | :---: |
+| ![Settings Safe](docs/screenshots/03-settings-safe.png) | ![Storage Optimizer](docs/screenshots/04-storage.png) |
+
+---
+
 ## Features
 
 ### 1. Preflight & Storage Budget
