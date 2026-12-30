@@ -43,7 +43,7 @@ async function encodeImageToWebP(
 		const img = await new Promise<HTMLImageElement>((resolve, reject) => {
 			const el = new Image();
 			el.onload = () => resolve(el);
-			el.onerror = (err) => reject(err);
+			el.onerror = () => reject(new Error("Failed to decode image for WebP conversion"));
 			el.src = objectUrl;
 		});
 
@@ -57,7 +57,7 @@ async function encodeImageToWebP(
 			height = Math.round(height * ratio);
 		}
 
-		const canvas = document.createElement("canvas");
+		const canvas = createEl("canvas");
 		canvas.width = width;
 		canvas.height = height;
 		const ctx = canvas.getContext("2d");

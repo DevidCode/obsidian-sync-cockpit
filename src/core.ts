@@ -58,9 +58,29 @@ const WINDOWS_RESERVED_NAMES = new Set([
 	"LPT9",
 ]);
 
-const FORBIDDEN_CHARS_RE = /[<>:"\\|?*\u0000-\u001f]/;
+const FORBIDDEN_CHARS_RE = /[<>:"\\|?*]/;
 const CONFLICT_FILE_RE =
 	/(?:\(\s*conflicted copy[^)]*\)|\.sync-conflict-\d{8}-\d{6}|\bconflict\b\s*\d*|\(\s*conflict[^)]*\))/i;
+
+function hasControlChars(str: string): boolean {
+	for (let i = 0; i < str.length; i++) {
+		if (str.charCodeAt(i) < 32) return true;
+	}
+	return false;
+}
+
+function stripControlChars(str: string): string {
+	let out = "";
+	for (let i = 0; i < str.length; i++) {
+		const code = str.charCodeAt(i);
+		out += code < 32 ? "-" : str[i];
+	}
+	return out;
+}
+
+function isRecord(val: unknown): val is Record<string, unknown> {
+	return typeof val === "object" && val !== null && !Array.isArray(val);
+}
 
 export function getPlanLimits(settings: Pick<SyncCockpitSettings, "planPreset" | "customMaxVaultMB" | "customMaxFileMB">): PlanLimits {
 	if (settings.planPreset === "standard") {
@@ -99,7 +119,7 @@ export function validateFilePath(path: string, maxPathLength = 240): string[] {
 	const segments = path.split("/");
 	const fileName = segments[segments.length - 1] || "";
 
-	if (FORBIDDEN_CHARS_RE.test(fileName)) {
+	if (FORBIDDEN_CHARS_RE.test(fileName) || hasControlChars(fileName)) {
 		reasons.push("forbidden-chars");
 	}
 	if (/[ .]$/.test(fileName)) {
@@ -119,7 +139,7 @@ export function validateFilePath(path: string, maxPathLength = 240): string[] {
 	for (let i = 0; i < segments.length - 1; i++) {
 		const seg = segments[i];
 		if (!seg) continue;
-		if (FORBIDDEN_CHARS_RE.test(seg) || /[ .]$/.test(seg)) {
+		if (FORBIDDEN_CHARS_RE.test(seg) || hasControlChars(seg) || /[ .]$/.test(seg)) {
 			reasons.push("invalid-parent-folder");
 			break;
 		}
@@ -142,8 +162,8 @@ export function sanitizeFileName(
 	let base = hasExt ? fileName.slice(0, dotIdx) : fileName;
 	const ext = hasExt ? fileName.slice(dotIdx) : "";
 
-	// Replace forbidden characters with a clean dash
-	base = base.replace(/[<>:"\\|?*\u0000-\u001f]+/g, "-");
+	// Replace forbidden & control characters with a clean dash
+	base = stripControlChars(base).replace(/[<>:"\\|?*]+/g, "-");
 	// Collapse whitespace and trim leading/trailing spaces & dots
 	base = base.replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, "");
 
@@ -154,7 +174,7 @@ export function sanitizeFileName(
 		base = `${base}_note`;
 	}
 
-	const cleanExt = ext.replace(/[<>:"\\|?*\u0000-\u001f ]+/g, "");
+	const cleanExt = stripControlChars(ext).replace(/[<>:"\\|?* ]+/g, "");
 
 	// Shorten filename if full path exceeds maxPathLength
 	const overhead = (parentDirLength > 0 ? parentDirLength + 1 : 0) + cleanExt.length;
@@ -168,7 +188,7 @@ export function sanitizeFileName(
 }
 
 export function sanitizeFolderSegment(segment: string): string {
-	let clean = segment.replace(/[<>:"\\|?*\u0000-\u001f]+/g, "-");
+	let clean = stripControlChars(segment).replace(/[<>:"\\|?*]+/g, "-");
 	clean = clean.replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, "");
 	if (!clean) clean = "folder";
 	if (WINDOWS_RESERVED_NAMES.has(clean.toUpperCase())) {
@@ -250,8 +270,8 @@ export function computeConfigDiff(
 
 		// Friendly summary for JSON arrays (like community-plugins.json)
 		try {
-			const prevParsed = JSON.parse(prev);
-			const currParsed = JSON.parse(curr);
+			const prevParsed: unknown = JSON.parse(prev);
+			const currParsed: unknown = JSON.parse(curr);
 			if (Array.isArray(prevParsed) && Array.isArray(currParsed)) {
 				const added = currParsed.filter((x) => !prevParsed.includes(x)).length;
 				const removed = prevParsed.filter((x) => !currParsed.includes(x)).length;
@@ -261,12 +281,7 @@ export function computeConfigDiff(
 					summary: `+${added} / -${removed}`,
 				};
 			}
-			if (
-				prevParsed &&
-				currParsed &&
-				typeof prevParsed === "object" &&
-				typeof currParsed === "object"
-			) {
+			if (isRecord(prevParsed) && isRecord(currParsed)) {
 				const keys = new Set([
 					...Object.keys(prevParsed),
 					...Object.keys(currParsed),

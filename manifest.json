@@ -1,9 +1,9 @@
 {
 	"id": "sync-cockpit",
 	"name": "Sync Cockpit",
-	"version": "1.1.0",
-	"minAppVersion": "1.5.0",
-	"description": "Dark Cockpit companion for Obsidian Sync & multi-device vaults: preflight filename/size checks, 1 GB budget & WebP optimizer, device fleet radar, and config snapshots.",
+	"version": "1.1.1",
+	"minAppVersion": "1.8.0",
+	"description": "Dark Cockpit companion for synced & multi-device vaults: preflight filename/size checks, 1 GB budget & WebP optimizer, device fleet radar, and config snapshots.",
 	"author": "DevidCode",
 	"authorUrl": "https://github.com/DevidCode",
 	"fundingUrl": "https://ko-fi.com/devidcode",

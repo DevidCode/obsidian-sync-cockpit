@@ -140,7 +140,6 @@ export class SyncCockpitSettingTab extends PluginSettingTab {
 				sl
 					.setLimits(0.5, 0.95, 0.01)
 					.setValue(settings.webpQuality)
-					.setDynamicTooltip()
 					.onChange(async (val) => {
 						settings.webpQuality = val;
 						await this.plugin.saveSettings();

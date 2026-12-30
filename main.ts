@@ -38,7 +38,7 @@ export default class SyncCockpitPlugin extends Plugin {
 		});
 
 		this.addCommand({
-			id: "open-sync-cockpit",
+			id: "open-dashboard",
 			name: t(this.settings.language, "openCockpit"),
 			callback: () => void this.activateView(),
 		});
@@ -78,34 +78,38 @@ export default class SyncCockpitPlugin extends Plugin {
 		this.statusBarEl.addEventListener("click", () => void this.activateView());
 
 		// Run initial checks once workspace & metadataCache are ready
-		this.app.workspace.onLayoutReady(async () => {
-			if (await maybeRevalidatePolarLicense(this.settings)) {
-				await this.saveSettings();
-			}
+		this.app.workspace.onLayoutReady(() => {
+			void (async () => {
+				if (await maybeRevalidatePolarLicense(this.settings)) {
+					await this.saveSettings();
+				}
 
-			this.runScan();
+				this.runScan();
 
-			if (this.settings.radarEnabled) {
-				await writeDeviceHeartbeat(this.app, this.settings, this.manifest.version);
-				await this.checkSilentDevicesNotice();
-			}
+				if (this.settings.radarEnabled) {
+					await writeDeviceHeartbeat(this.app, this.settings, this.manifest.version);
+					await this.checkSilentDevicesNotice();
+				}
 
-			if (
-				this.settings.autoSnapshotOnStartup &&
-				canUseFeature(this.settings, "auto-snapshots")
-			) {
-				await maybeAutoSnapshot(this.app, this.settings);
-			}
+				if (
+					this.settings.autoSnapshotOnStartup &&
+					canUseFeature(this.settings, "auto-snapshots")
+				) {
+					await maybeAutoSnapshot(this.app, this.settings);
+				}
+			})();
 		});
 
 		// Periodic device heartbeat + lightweight preflight refresh
 		const intervalMs = Math.max(1, this.settings.heartbeatIntervalMin) * 60 * 1000;
 		this.registerInterval(
-			window.setInterval(async () => {
-				this.runScan();
-				if (this.settings.radarEnabled) {
-					await writeDeviceHeartbeat(this.app, this.settings, this.manifest.version);
-				}
+			window.setInterval(() => {
+				void (async () => {
+					this.runScan();
+					if (this.settings.radarEnabled) {
+						await writeDeviceHeartbeat(this.app, this.settings, this.manifest.version);
+					}
+				})();
 			}, intervalMs)
 		);
 
@@ -121,24 +125,26 @@ export default class SyncCockpitPlugin extends Plugin {
 				if (this.compressingPaths.has(file.path)) return;
 
 				this.compressingPaths.add(file.path);
-				window.setTimeout(async () => {
-					try {
-						const live = this.app.vault.getAbstractFileByPath(file.path);
-						if (live instanceof TFile) {
-							const res = await compressVaultImageToWebP(this.app, live, this.settings);
-							if (res) {
-								new Notice(
-									t(this.settings.language, "compressedNotice", {
-										saved: formatBytes(res.savedBytes),
-										pct: res.savedPercent,
-									})
-								);
-								this.runScan();
+				window.setTimeout(() => {
+					void (async () => {
+						try {
+							const live = this.app.vault.getAbstractFileByPath(file.path);
+							if (live instanceof TFile) {
+								const res = await compressVaultImageToWebP(this.app, live, this.settings);
+								if (res) {
+									new Notice(
+										t(this.settings.language, "compressedNotice", {
+											saved: formatBytes(res.savedBytes),
+											pct: res.savedPercent,
+										})
+									);
+									this.runScan();
+								}
 							}
+						} finally {
+							this.compressingPaths.delete(file.path);
 						}
-					} finally {
-						this.compressingPaths.delete(file.path);
-					}
+					})();
 				}, 1500);
 			})
 		);

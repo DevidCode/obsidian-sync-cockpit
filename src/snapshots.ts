@@ -99,10 +99,10 @@ export async function readLiveConfigContents(app: App): Promise<Record<string, s
 function countJsonItems(raw: string | undefined): number {
 	if (!raw) return 0;
 	try {
-		const parsed = JSON.parse(raw);
+		const parsed: unknown = JSON.parse(raw);
 		if (Array.isArray(parsed)) return parsed.length;
-		if (parsed && typeof parsed === "object") {
-			return Object.values(parsed).filter(Boolean).length;
+		if (typeof parsed === "object" && parsed !== null) {
+			return Object.values(parsed as Record<string, unknown>).filter(Boolean).length;
 		}
 	} catch {
 		// Ignore

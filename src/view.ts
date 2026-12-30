@@ -93,6 +93,12 @@ export class SyncCockpitView extends ItemView {
 		}
 	}
 
+	private onClick(el: HTMLElement, handler: () => void | Promise<void>): void {
+		el.addEventListener("click", () => {
+			void handler();
+		});
+	}
+
 	private formatAge(ageMinutes: number): string {
 		if (ageMinutes < 1) return this.tr("seenJustNow");
 		if (ageMinutes < 60) return this.tr("seenAgoMin", { n: ageMinutes });
@@ -127,7 +133,7 @@ export class SyncCockpitView extends ItemView {
 			cls: "mod-cta sc-btn",
 		});
 		rescanBtn.disabled = this.isBusy;
-		rescanBtn.addEventListener("click", async () => {
+		this.onClick(rescanBtn, async () => {
 			this.isBusy = true;
 			this.render();
 			await this.refreshData(true);
@@ -247,8 +253,8 @@ export class SyncCockpitView extends ItemView {
 
 		if (totalHazards === 0) {
 			const clearBox = parent.createDiv({ cls: "sc-all-clear" });
-			clearBox.createEl("div", { text: this.tr("allClearTitle"), cls: "sc-all-clear-title" });
-			clearBox.createEl("div", { text: this.tr("allClearDesc"), cls: "sc-all-clear-desc" });
+			clearBox.createDiv({ text: this.tr("allClearTitle"), cls: "sc-all-clear-title" });
+			clearBox.createDiv({ text: this.tr("allClearDesc"), cls: "sc-all-clear-desc" });
 		}
 
 		// 1. Oversized files
@@ -263,12 +269,12 @@ export class SyncCockpitView extends ItemView {
 				const btns = row.createDiv({ cls: "sc-row-actions" });
 				if (item.isCompressibleImage) {
 					const compBtn = btns.createEl("button", { text: this.tr("compressWebp"), cls: "sc-btn" });
-					compBtn.addEventListener("click", async () => {
+					this.onClick(compBtn, async () => {
 						await this.handleSingleCompress(item.path);
 					});
 				}
 				const openBtn = btns.createEl("button", { text: this.tr("openFile"), cls: "sc-btn" });
-				openBtn.addEventListener("click", () => this.openVaultFile(item.path));
+				this.onClick(openBtn, () => this.openVaultFile(item.path));
 			}
 		}
 
@@ -280,7 +286,7 @@ export class SyncCockpitView extends ItemView {
 				text: this.tr("batchRenamePro", { n: report.filenameIssues.length }),
 				cls: "sc-btn mod-cta",
 			});
-			batchBtn.addEventListener("click", async () => {
+			this.onClick(batchBtn, async () => {
 				if (!this.requirePro("batch-rename")) return;
 				let count = 0;
 				for (const issue of report.filenameIssues) {
@@ -306,7 +312,7 @@ export class SyncCockpitView extends ItemView {
 
 				const btns = row.createDiv({ cls: "sc-row-actions" });
 				const fixBtn = btns.createEl("button", { text: this.tr("fixRename"), cls: "sc-btn" });
-				fixBtn.addEventListener("click", async () => {
+				this.onClick(fixBtn, async () => {
 					const newPath = await safeRenameFile(this.app, issue.path);
 					if (newPath) {
 						new Notice(this.tr("renamedNotice", { name: newPath.split("/").pop() || newPath }));
@@ -315,7 +321,7 @@ export class SyncCockpitView extends ItemView {
 					}
 				});
 				const openBtn = btns.createEl("button", { text: this.tr("openFile"), cls: "sc-btn" });
-				openBtn.addEventListener("click", () => this.openVaultFile(issue.path));
+				this.onClick(openBtn, () => this.openVaultFile(issue.path));
 			}
 		}
 
@@ -330,9 +336,9 @@ export class SyncCockpitView extends ItemView {
 
 				const btns = row.createDiv({ cls: "sc-row-actions" });
 				const openBtn = btns.createEl("button", { text: this.tr("openFile"), cls: "sc-btn" });
-				openBtn.addEventListener("click", () => this.openVaultFile(cf.path));
+				this.onClick(openBtn, () => this.openVaultFile(cf.path));
 				const trashBtn = btns.createEl("button", { text: this.tr("trashFile"), cls: "sc-btn" });
-				trashBtn.addEventListener("click", async () => {
+				this.onClick(trashBtn, async () => {
 					if (await safeTrashFile(this.app, cf.path)) {
 						new Notice(this.tr("trashedNotice", { name: cf.name }));
 						await this.refreshData(true);
@@ -358,7 +364,7 @@ export class SyncCockpitView extends ItemView {
 				}),
 				cls: "sc-btn mod-cta",
 			});
-			batchTrash.addEventListener("click", async () => {
+			this.onClick(batchTrash, async () => {
 				if (!this.requirePro("batch-trash-orphans")) return;
 				let count = 0;
 				let freed = 0;
@@ -383,9 +389,9 @@ export class SyncCockpitView extends ItemView {
 
 				const btns = row.createDiv({ cls: "sc-row-actions" });
 				const openBtn = btns.createEl("button", { text: this.tr("openFile"), cls: "sc-btn" });
-				openBtn.addEventListener("click", () => this.openVaultFile(orph.path));
+				this.onClick(openBtn, () => this.openVaultFile(orph.path));
 				const trashBtn = btns.createEl("button", { text: this.tr("trashFile"), cls: "sc-btn" });
-				trashBtn.addEventListener("click", async () => {
+				this.onClick(trashBtn, async () => {
 					if (await safeTrashFile(this.app, orph.path)) {
 						new Notice(this.tr("trashedNotice", { name: orph.name }));
 						await this.refreshData(true);
@@ -402,7 +408,7 @@ export class SyncCockpitView extends ItemView {
 		const btns = head.createDiv({ cls: "sc-row-actions" });
 
 		const pulseBtn = btns.createEl("button", { text: this.tr("pulseNow"), cls: "sc-btn mod-cta" });
-		pulseBtn.addEventListener("click", async () => {
+		this.onClick(pulseBtn, async () => {
 			await writeDeviceHeartbeat(this.app, this.plugin.settings, this.plugin.manifest.version);
 			await this.plugin.saveSettings();
 			await this.refreshData(false);
@@ -413,7 +419,7 @@ export class SyncCockpitView extends ItemView {
 			text: this.tr("copyHeadlessScript"),
 			cls: "sc-btn",
 		});
-		headlessBtn.addEventListener("click", async () => {
+		this.onClick(headlessBtn, async () => {
 			await navigator.clipboard.writeText(buildHeadlessHeartbeatSnippet());
 			new Notice(this.tr("headlessScriptCopied"));
 		});
@@ -460,7 +466,7 @@ export class SyncCockpitView extends ItemView {
 					text: this.tr("removeDevice"),
 					cls: "sc-btn",
 				});
-				remBtn.addEventListener("click", async () => {
+				this.onClick(remBtn, async () => {
 					if (await removeDeviceHeartbeat(this.app, dev.deviceId)) {
 						new Notice(this.tr("deviceRemovedNotice", { name: dev.deviceName }));
 						await this.refreshData(false);
@@ -497,7 +503,7 @@ export class SyncCockpitView extends ItemView {
 			text: this.tr("takeSnapshotBtn"),
 			cls: "sc-btn mod-cta",
 		});
-		snapBtn.addEventListener("click", async () => {
+		this.onClick(snapBtn, async () => {
 			const snap = await createConfigSnapshot(this.app, this.plugin.settings, "manual");
 			new Notice(this.tr("snapshotCreated", { n: snap.files.length }));
 			await this.refreshData(false);
@@ -526,7 +532,7 @@ export class SyncCockpitView extends ItemView {
 
 			const btns = row.createDiv({ cls: "sc-row-actions" });
 			const cmpBtn = btns.createEl("button", { text: this.tr("compareNow"), cls: "sc-btn" });
-			cmpBtn.addEventListener("click", async () => {
+			this.onClick(cmpBtn, async () => {
 				if (this.expandedDiffId === snap.id) {
 					this.expandedDiffId = null;
 					this.expandedDiffItems = [];
@@ -538,7 +544,7 @@ export class SyncCockpitView extends ItemView {
 			});
 
 			const restoreBtn = btns.createEl("button", { text: this.tr("restoreAll"), cls: "sc-btn" });
-			restoreBtn.addEventListener("click", async () => {
+			this.onClick(restoreBtn, async () => {
 				await restoreConfigSnapshot(this.app, this.plugin.settings, snap.id);
 				new Notice(this.tr("snapshotRestored"), 7000);
 				await this.refreshData(false);
@@ -562,7 +568,7 @@ export class SyncCockpitView extends ItemView {
 							text: this.tr("restoreSelectivePro"),
 							cls: "sc-btn sc-btn-xs",
 						});
-						selBtn.addEventListener("click", async () => {
+						this.onClick(selBtn, async () => {
 							if (!this.requirePro("selective-restore")) return;
 							await restoreConfigSnapshot(this.app, this.plugin.settings, snap.id, [item.file]);
 							new Notice(this.tr("snapshotRestored"), 6000);
@@ -644,7 +650,7 @@ export class SyncCockpitView extends ItemView {
 				}),
 				cls: "sc-btn mod-cta",
 			});
-			batchWebpBtn.addEventListener("click", async () => {
+			this.onClick(batchWebpBtn, async () => {
 				if (!this.requirePro("batch-webp")) return;
 				let count = 0;
 				let totalSaved = 0;
@@ -672,11 +678,11 @@ export class SyncCockpitView extends ItemView {
 
 				const btns = row.createDiv({ cls: "sc-row-actions" });
 				const cBtn = btns.createEl("button", { text: this.tr("compressWebp"), cls: "sc-btn" });
-				cBtn.addEventListener("click", async () => {
+				this.onClick(cBtn, async () => {
 					await this.handleSingleCompress(img.path);
 				});
 				const openBtn = btns.createEl("button", { text: this.tr("openFile"), cls: "sc-btn" });
-				openBtn.addEventListener("click", () => this.openVaultFile(img.path));
+				this.onClick(openBtn, () => this.openVaultFile(img.path));
 			}
 		}
 
@@ -761,9 +767,9 @@ export class SyncCockpitView extends ItemView {
 			info.createDiv({ text: `${f.path} · ${formatBytes(f.size)}`, cls: "sc-row-sub" });
 			const btns = row.createDiv({ cls: "sc-row-actions" });
 			const openBtn = btns.createEl("button", { text: this.tr("openFile"), cls: "sc-btn" });
-			openBtn.addEventListener("click", () => this.openVaultFile(f.path));
+			this.onClick(openBtn, () => this.openVaultFile(f.path));
 			const trashBtn = btns.createEl("button", { text: this.tr("trashFile"), cls: "sc-btn" });
-			trashBtn.addEventListener("click", async () => {
+			this.onClick(trashBtn, async () => {
 				if (await safeTrashFile(this.app, f.path)) {
 					new Notice(this.tr("trashedNotice", { name: f.name }));
 					await this.refreshData(true);
