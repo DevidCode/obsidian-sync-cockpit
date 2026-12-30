@@ -51,37 +51,68 @@
 
 .sc-tabs {
 	display: flex;
-	gap: 6px;
-	border-bottom: 1px solid var(--background-modifier-border);
-	margin-bottom: 16px;
+	justify-content: center;
+	gap: 8px;
+	margin: 6px auto 18px auto;
+	padding: 6px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
 	overflow-x: auto;
-	padding-bottom: 6px;
+	flex-wrap: wrap;
 }
 
 .sc-tab {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
-	padding: 6px 12px;
-	border-radius: 6px;
+	gap: 7px;
+	padding: 8px 16px;
+	border-radius: 8px;
 	background: transparent;
 	border: 1px solid transparent;
+	font-size: 0.92rem;
+	font-weight: 500;
+	color: var(--text-muted);
 	cursor: pointer;
 	white-space: nowrap;
+	box-shadow: none;
+	transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sc-tab:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
 }
 
 .sc-tab.is-active {
-	background: var(--background-secondary);
-	border-color: var(--background-modifier-border);
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-color: var(--interactive-accent);
 	font-weight: 600;
+}
+
+.sc-tab-icon {
+	display: inline-flex;
+	align-items: center;
+}
+
+.sc-tab-icon svg {
+	width: 15px;
+	height: 15px;
 }
 
 .sc-tab-pill {
 	font-size: 0.72rem;
-	padding: 1px 6px;
+	font-weight: 700;
+	padding: 1px 7px;
 	border-radius: 999px;
 	background: var(--background-modifier-hover);
-	color: var(--text-muted);
+	color: var(--text-normal);
+}
+
+.sc-tab.is-active .sc-tab-pill:not(.is-alert) {
+	background: rgba(255, 255, 255, 0.22);
+	color: var(--text-on-accent);
 }
 
 .sc-tab-pill.is-alert {

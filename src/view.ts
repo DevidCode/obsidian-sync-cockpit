@@ -4,7 +4,12 @@ import { compressVaultImageToWebP } from "./compressor";
 import { t, type TranslationKey } from "./i18n";
 import { canUseFeature, isProActive } from "./license";
 import { safeRenameFile, safeTrashFile } from "./preflight";
-import { buildHeadlessHeartbeatSnippet, readDeviceFleet, writeDeviceHeartbeat } from "./radar";
+import {
+	buildHeadlessHeartbeatSnippet,
+	readDeviceFleet,
+	removeDeviceHeartbeat,
+	writeDeviceHeartbeat,
+} from "./radar";
 import {
 	createConfigSnapshot,
 	diffSnapshotWithLive,
@@ -136,17 +141,19 @@ export class SyncCockpitView extends ItemView {
 			: 0;
 		const silentDevices = this.fleet.filter((d) => d.health !== "active").length;
 
-		const tabs: Array<{ id: CockpitTab; label: string; badge?: number; alert?: boolean }> = [
-			{ id: "preflight", label: this.tr("tabPreflight"), badge: issueCount, alert: issueCount > 0 },
-			{ id: "radar", label: this.tr("tabRadar"), badge: silentDevices || this.fleet.length, alert: silentDevices > 0 },
-			{ id: "snapshots", label: this.tr("tabSnapshots"), badge: this.snapshots.length },
-			{ id: "storage", label: this.tr("tabStorage") },
+		const tabs: Array<{ id: CockpitTab; icon: string; label: string; badge?: number; alert?: boolean }> = [
+			{ id: "preflight", icon: "shield-check", label: this.tr("tabPreflight"), badge: issueCount, alert: issueCount > 0 },
+			{ id: "radar", icon: "radar", label: this.tr("tabRadar"), badge: silentDevices || this.fleet.length, alert: silentDevices > 0 },
+			{ id: "snapshots", icon: "archive", label: this.tr("tabSnapshots"), badge: this.snapshots.length },
+			{ id: "storage", icon: "hard-drive", label: this.tr("tabStorage") },
 		];
 
 		for (const tab of tabs) {
 			const btn = nav.createEl("button", {
 				cls: `sc-tab ${this.activeTab === tab.id ? "is-active" : ""}`,
 			});
+			const ico = btn.createSpan({ cls: "sc-tab-icon" });
+			setIcon(ico, tab.icon);
 			btn.createSpan({ text: tab.label });
 			if (tab.badge && tab.badge > 0) {
 				btn.createSpan({
@@ -219,7 +226,7 @@ export class SyncCockpitView extends ItemView {
 			grid,
 			this.tr("cardConflicts"),
 			String(report.conflictFiles.length),
-			"Sync copies",
+			this.tr("syncCopiesSub"),
 			report.conflictFiles.length > 0 ? "warn" : "ok"
 		);
 		this.createKpiCard(
@@ -440,9 +447,24 @@ export class SyncCockpitView extends ItemView {
 						: this.tr("deviceOffline");
 
 			info.createDiv({
-				text: `${healthLabel} · ${this.formatAge(dev.ageMinutes)} · ${dev.fileCount} files (${formatBytes(dev.vaultBytes)})`,
+				text: `${healthLabel} · ${this.formatAge(dev.ageMinutes)} · ${dev.fileCount} ${this.tr("filesUnit")} (${formatBytes(dev.vaultBytes)})`,
 				cls: "sc-row-sub",
 			});
+
+			if (!dev.isCurrentDevice) {
+				const devActions = row.createDiv({ cls: "sc-row-actions" });
+				const remBtn = devActions.createEl("button", {
+					text: this.tr("removeDevice"),
+					cls: "sc-btn",
+				});
+				remBtn.addEventListener("click", async () => {
+					if (await removeDeviceHeartbeat(this.app, dev.deviceId)) {
+						new Notice(this.tr("deviceRemovedNotice", { name: dev.deviceName }));
+						await this.refreshData(false);
+						this.render();
+					}
+				});
+			}
 		}
 
 		if (hiddenCount > 0) {
@@ -575,7 +597,10 @@ export class SyncCockpitView extends ItemView {
 		}
 
 		const estImgSavings = estimateWebpSavingsBytes(report.compressibleImages);
-		const totalReclaimable = estImgSavings + report.totalOrphanBytes;
+		const orphanPaths = new Set(report.orphanAttachments.map((o) => o.path));
+		const nonOrphanImages = report.compressibleImages.filter((i) => !orphanPaths.has(i.path));
+		const totalReclaimable =
+			estimateWebpSavingsBytes(nonOrphanImages) + report.totalOrphanBytes;
 		if (!isProActive(this.plugin.settings) && totalReclaimable > 512 * 1024) {
 			const roiBanner = meterBox.createDiv({ cls: "sc-pro-banner sc-pro-banner-row" });
 			roiBanner.createSpan({

@@ -116,11 +116,12 @@ export function runPreflightScan(
 
 		const reasons = validateFilePath(file.path);
 		if (reasons.length > 0) {
+			const parentLen = file.parent?.path && file.parent.path !== "/" ? file.parent.path.length : 0;
 			filenameIssues.push({
 				path: file.path,
 				name: file.name,
 				reasons,
-				suggestedName: sanitizeFileName(file.name),
+				suggestedName: sanitizeFileName(file.name, parentLen),
 			});
 		}
 
@@ -182,10 +183,10 @@ export async function safeRenameFile(
 	const abstract = app.vault.getAbstractFileByPath(filePath);
 	if (!(abstract instanceof TFile)) return null;
 
-	const cleanName = sanitizeFileName(abstract.name);
+	const parentDir = abstract.parent?.path && abstract.parent.path !== "/" ? abstract.parent.path : "";
+	const cleanName = sanitizeFileName(abstract.name, parentDir.length);
 	if (cleanName === abstract.name) return null;
 
-	const parentDir = abstract.parent?.path && abstract.parent.path !== "/" ? abstract.parent.path : "";
 	let candidate = parentDir ? `${parentDir}/${cleanName}` : cleanName;
 
 	// Avoid collision if target already exists

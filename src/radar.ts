@@ -210,6 +210,23 @@ export async function readDeviceFleet(
 	return entries;
 }
 
+export async function removeDeviceHeartbeat(
+	app: App,
+	deviceId: string
+): Promise<boolean> {
+	const adapter = app.vault.adapter;
+	if (!(await adapter.exists(RADAR_DIR))) return false;
+	const safeId = deviceId.replace(/[^a-zA-Z0-9_-]/g, "_");
+	for (const ext of ["md", "json"]) {
+		const target = `${RADAR_DIR}/${safeId}.${ext}`;
+		if (await adapter.exists(target)) {
+			await adapter.remove(target);
+			return true;
+		}
+	}
+	return false;
+}
+
 /**
  * Generates a one-liner cron script so an `obsidian-headless` Linux server
  * also appears on the Sync Cockpit Fleet Radar (written as .md for universal Obsidian Sync).

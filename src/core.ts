@@ -132,7 +132,11 @@ export function validateFilePath(path: string, maxPathLength = 240): string[] {
 	return reasons;
 }
 
-export function sanitizeFileName(fileName: string): string {
+export function sanitizeFileName(
+	fileName: string,
+	parentDirLength = 0,
+	maxPathLength = 235
+): string {
 	const dotIdx = fileName.lastIndexOf(".");
 	const hasExt = dotIdx > 0;
 	let base = hasExt ? fileName.slice(0, dotIdx) : fileName;
@@ -151,6 +155,15 @@ export function sanitizeFileName(fileName: string): string {
 	}
 
 	const cleanExt = ext.replace(/[<>:"\\|?*\u0000-\u001f ]+/g, "");
+
+	// Shorten filename if full path exceeds maxPathLength
+	const overhead = (parentDirLength > 0 ? parentDirLength + 1 : 0) + cleanExt.length;
+	const maxBaseLen = Math.max(12, maxPathLength - overhead);
+	if (base.length > maxBaseLen) {
+		base = base.slice(0, maxBaseLen).replace(/[ .]+$/g, "");
+		if (!base) base = "untitled";
+	}
+
 	return `${base}${cleanExt}`;
 }
 

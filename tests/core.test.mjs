@@ -35,11 +35,14 @@ test("validateFilePath detects cross-OS hazards and allows valid accented names"
 	assert.ok(validateFilePath(`${"a".repeat(245)}.md`).includes("path-too-long"));
 });
 
-test("sanitizeFileName produces safe cross-OS filenames", () => {
+test("sanitizeFileName produces safe cross-OS filenames and truncates overly long paths", () => {
 	assert.equal(sanitizeFileName("What? Why: *Test*.md"), "What- Why- -Test-.md");
 	assert.equal(sanitizeFileName("  trailing dot. .md"), "trailing dot.md");
 	assert.equal(sanitizeFileName("NUL.md"), "NUL_note.md");
 	assert.equal(sanitizeFileName("???.md"), "-.md");
+	const shortened = sanitizeFileName(`${"long-title-".repeat(20)}.md`, 150, 235);
+	assert.ok(shortened.endsWith(".md"));
+	assert.ok(150 + 1 + shortened.length <= 235);
 });
 
 test("isConflictFile matches Obsidian and Syncthing conflict naming patterns", () => {
