@@ -26,17 +26,49 @@ export function defaultDeviceName(): string {
 	return "Obsidian Device";
 }
 
+const LOCAL_DEVICE_ID_KEY = "sync-cockpit-device-id";
+const LOCAL_DEVICE_NAME_KEY = "sync-cockpit-device-name";
+
+export function getLocalDeviceId(): string {
+	try {
+		let id = window.localStorage.getItem(LOCAL_DEVICE_ID_KEY);
+		if (!id) {
+			id = generateDeviceId();
+			window.localStorage.setItem(LOCAL_DEVICE_ID_KEY, id);
+		}
+		return id;
+	} catch {
+		return generateDeviceId();
+	}
+}
+
+export function getLocalDeviceName(): string {
+	try {
+		let name = window.localStorage.getItem(LOCAL_DEVICE_NAME_KEY);
+		if (!name) {
+			name = defaultDeviceName();
+			window.localStorage.setItem(LOCAL_DEVICE_NAME_KEY, name);
+		}
+		return name;
+	} catch {
+		return defaultDeviceName();
+	}
+}
+
+export function setLocalDeviceName(name: string): void {
+	try {
+		window.localStorage.setItem(LOCAL_DEVICE_NAME_KEY, name.trim() || defaultDeviceName());
+	} catch {
+		// Ignore storage errors
+	}
+}
+
 export function ensureDeviceIdentity(settings: SyncCockpitSettings): boolean {
-	let dirty = false;
-	if (!settings.deviceId) {
-		settings.deviceId = generateDeviceId();
-		dirty = true;
-	}
-	if (!settings.deviceName) {
-		settings.deviceName = defaultDeviceName();
-		dirty = true;
-	}
-	return dirty;
+	// Always resolve identity from device-local storage so Obsidian Sync never
+	// overwrites a phone's deviceId/name with a desktop's data.json.
+	settings.deviceId = getLocalDeviceId();
+	settings.deviceName = getLocalDeviceName();
+	return false;
 }
 
 async function ensureDir(app: App, dirPath: string): Promise<void> {

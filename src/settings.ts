@@ -1,6 +1,7 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import { t, type TranslationKey } from "./i18n";
 import { activateLemonLicense, isProActive } from "./license";
+import { getLocalDeviceName, setLocalDeviceName } from "./radar";
 import type { LanguagePreference, SyncPlanPreset } from "./types";
 import type SyncCockpitPlugin from "../main";
 
@@ -197,9 +198,10 @@ export class SyncCockpitSettingTab extends PluginSettingTab {
 			.setName(this.tr("setDeviceName"))
 			.setDesc(this.tr("setDeviceNameDesc"))
 			.addText((txt) =>
-				txt.setValue(settings.deviceName).onChange(async (val) => {
-					settings.deviceName = val.trim() || "Obsidian";
-					await this.plugin.saveSettings();
+				txt.setValue(getLocalDeviceName()).onChange(async (val) => {
+					const clean = val.trim() || "Obsidian";
+					setLocalDeviceName(clean);
+					settings.deviceName = clean;
 				})
 			);
 

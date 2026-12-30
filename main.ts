@@ -152,7 +152,10 @@ export default class SyncCockpitPlugin extends Plugin {
 	}
 
 	async saveSettings(): Promise<void> {
-		await this.saveData(this.settings);
+		// Keep per-device identity in localStorage only so synced data.json never
+		// overwrites another device's name or ID.
+		const toPersist = { ...this.settings, deviceId: "", deviceName: "" };
+		await this.saveData(toPersist);
 	}
 
 	runScan(): PreflightReport {
